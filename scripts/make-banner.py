@@ -13,13 +13,13 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "scripts" / "logos"
 FONTS = ROOT / "scripts" / "fonts"
 W, H = 1280, 320
-# The tiles flip through these, name first and longest; each phrase has its own tile colour (top, bottom of the gradient).
+# The tiles flip through these, one every 5 seconds, name first; each phrase has its own tile colour (top, bottom of the gradient).
 PHRASES = [
-    ("SOHAIB SAMAD", 4.6, ("#4493f8", "#1f6feb")),
-    ("AI ENGINEER", 2.8, ("#a371f7", "#8250df")),
-    ("FULL STACK", 2.8, ("#3fb950", "#1a7f37")),
-    ("PAYMENTS", 2.8, ("#fb8f44", "#d1561a")),
-    ("ANDROID APPS", 2.8, ("#39c5cf", "#1b7c83")),
+    ("SOHAIB SAMAD", 5.0, ("#4493f8", "#1f6feb")),
+    ("AI ENGINEER", 5.0, ("#a371f7", "#8250df")),
+    ("FULL STACK", 5.0, ("#3fb950", "#1a7f37")),
+    ("PAYMENTS", 5.0, ("#fb8f44", "#d1561a")),
+    ("ANDROID APPS", 5.0, ("#39c5cf", "#1b7c83")),
 ]
 TAPE = "~3 YEARS · SHIPPING SOFTWARE END TO END"
 FLIP = 0.32  # seconds for a tile to flip shut or open
