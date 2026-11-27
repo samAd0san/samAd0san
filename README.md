@@ -92,7 +92,7 @@ Chat with any YouTube video: a React Native app and a Python RAG backend on self
 
 <p align="center">
 <sub><b>AI & VOICE</b></sub><br />
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tools-ai-dark.svg" /><img src="./assets/tools-ai-light.svg" alt="AI & voice" height="48" /></picture><br /><sub>+ Azure OpenAI Realtime · Whisper · Azure Speech · Silero VAD · Twilio SIP · LLM tool calling · RAG · vector embeddings</sub>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tools-ai-dark.svg" /><img src="./assets/tools-ai-light.svg" alt="AI & voice" height="74" /></picture><br /><sub>+ Azure OpenAI Realtime · Azure Speech · Whisper · Silero VAD · Twilio SIP · LLM tool calling · RAG · vector embeddings</sub>
 </p>
 
 <p align="center">

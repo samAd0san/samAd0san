@@ -39,7 +39,6 @@ def line():
 
 # Tools skillicons.dev has no icon for, drawn as matching rounded tiles: one strip per toolbox row.
 STRIPS = {
-    "ai": ["livekit", "langchain", "ollama", "huggingface", "elevenlabs", "googlegemini", "webrtc"],
     "web": ["expo", "tanstack", "shadcnui", "radixui", "framer", "reacthookform", "reactrouter", "lucide", "cytoscapedotjs"],
     "backend": ["neo4j", "socketdotio", "knexdotjs", "mongoose", "zod", "axios", "swagger", "passport", "jsonwebtokens", "pino", "camunda", "google"],
     "devops": ["nx", "render", "forgejo", "vault", "letsencrypt"],
@@ -87,41 +86,51 @@ PAY_GLYPHS = {
     "card": ("#a371f7", '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><rect x="5.5" y="12.5" width="4" height="3" rx=".8"/>'),
     "ach": ("#3fb950", '<path d="M3 9.5 12 4l9 5.5M4.5 10v7M9 10v7M15 10v7M19.5 10v7M3 20h18"/>'),
     "text2pay": ("#f0883e", '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M14 7.2c-.5-.6-1.2-.9-2-.9-1.1 0-2 .6-2 1.5 0 2.1 4.1 1.1 4.1 3.2 0 .9-.9 1.5-2.1 1.5-.9 0-1.7-.4-2.1-1M12 5.5v1M12 12.5v1"/>'),
+    "llm": ("#3fb950", '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>'),
+    "stt": ("#2f81f7", '<path d="M3.5 12v0M6.5 9.5v5M9.5 6.5v11M12.5 9v6M15.5 5.5v13M18.5 9.5v5M21 11.5v1"/>'),
+    "tts": ("#f0883e", '<path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
     "qr": (None, '<rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M17.5 20.5h3v-3"/>'),
 }
 PAYMENTS = [("logo", "stripe", "Stripe"), ("word", "NMI", "NMI"), ("word", "CSG|Forte", "CSG Forte"),
             ("glyph", "ttp", "Tap to Pay"), ("glyph", "card", "Card"), ("logo", "applepay", "Apple Pay"), ("logo", "googlepay", "Google Pay"),
             ("glyph", "ach", "ACH"), ("glyph", "text2pay", "Text to Pay"), ("glyph", "qr", "QR")]
+# The voice stack as it runs today: LiveKit carries the call, AssemblyAI listens, gpt-realtime thinks, Cartesia speaks.
+AI = [("logo", "livekit", "LiveKit"), ("glyph", "stt", "AssemblyAI"), ("glyph", "llm", "gpt-realtime"), ("glyph", "tts", "Cartesia"),
+      ("logo", "elevenlabs", "ElevenLabs"), ("logo", "langchain", "LangChain"), ("logo", "ollama", "Ollama"),
+      ("logo", "huggingface", "Hugging Face"), ("logo", "googlegemini", "Gemini"), ("logo", "webrtc", "WebRTC")]
+LABELED = {"payments": PAYMENTS, "ai": AI}
 
 
-def payments_strip():
-    for theme, tile, ink, label in (("dark", "#242938", "#ffffff", "#c9d1d9"), ("light", "#F4F2ED", "#1f2328", "#57606a")):
-        parts = []
-        for i, (kind, key, name) in enumerate(PAYMENTS):
-            x = i * 300
-            parts.append(f'<rect x="{x}" width="256" height="256" rx="60" fill="{tile}"/>')
-            if kind == "logo":
-                color, paths, _ = strip_logo(key)
-                lum = sum(int(color[k:k + 2], 16) for k in (1, 3, 5))
-                color = ink if (theme == "dark" and lum < 300) else color
-                parts.append(f'<svg x="{x + 52}" y="52" width="152" height="152" viewBox="0 0 24 24" fill="{color}">{paths}</svg>')
-            elif kind == "word":
-                lines = key.split("|")
-                if len(lines) == 1:
-                    parts.append(f'<text x="{x + 128}" y="150" text-anchor="middle" font-size="84" font-weight="800" fill="{ink}">{lines[0]}</text>')
-                else:
-                    parts.append(f'<text x="{x + 128}" y="112" text-anchor="middle" font-size="52" font-weight="700" fill="{label}">{lines[0]}</text>'
-                                 f'<text x="{x + 128}" y="178" text-anchor="middle" font-size="68" font-weight="800" fill="{ink}">{lines[1]}</text>')
-            else:
-                color, body = PAY_GLYPHS[key]
-                parts.append(f'<svg x="{x + 48}" y="48" width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="{color or ink}" '
-                             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{body}</svg>')
-            parts.append(f'<text x="{x + 128}" y="324" text-anchor="middle" font-size="50" font-weight="600" fill="{label}">{name}</text>')
-        w = len(PAYMENTS) * 300 - 44
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * 56 / 256:.0f}" height="{340 * 56 / 256:.0f}" viewBox="0 0 {w} 340" role="img" '
-               f'aria-label="{", ".join(n for _, _, n in PAYMENTS)}"><style>text{{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans-serif}}</style>'
-               f'{"".join(parts)}</svg>')
-        (ROOT / "assets" / f"tools-payments-{theme}.svg").write_text(svg)
+def labeled_strips():
+    # Rows that carry a name under each tile, because their glyphs and wordmarks need one.
+    for strip, items in LABELED.items():
+        for theme, tile, ink, label in (("dark", "#242938", "#ffffff", "#c9d1d9"), ("light", "#F4F2ED", "#1f2328", "#57606a")):
+          parts = []
+          for i, (kind, key, name) in enumerate(items):
+              x = i * 300
+              parts.append(f'<rect x="{x}" width="256" height="256" rx="60" fill="{tile}"/>')
+              if kind == "logo":
+                  color, paths, _ = strip_logo(key)
+                  lum = sum(int(color[k:k + 2], 16) for k in (1, 3, 5))
+                  color = ink if (theme == "dark" and lum < 300) or (theme == "light" and lum > 690) else color
+                  parts.append(f'<svg x="{x + 52}" y="52" width="152" height="152" viewBox="0 0 24 24" fill="{color}">{paths}</svg>')
+              elif kind == "word":
+                  lines = key.split("|")
+                  if len(lines) == 1:
+                      parts.append(f'<text x="{x + 128}" y="150" text-anchor="middle" font-size="84" font-weight="800" fill="{ink}">{lines[0]}</text>')
+                  else:
+                      parts.append(f'<text x="{x + 128}" y="112" text-anchor="middle" font-size="52" font-weight="700" fill="{label}">{lines[0]}</text>'
+                                   f'<text x="{x + 128}" y="178" text-anchor="middle" font-size="68" font-weight="800" fill="{ink}">{lines[1]}</text>')
+              else:
+                  color, body = PAY_GLYPHS[key]
+                  parts.append(f'<svg x="{x + 48}" y="48" width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="{color or ink}" '
+                               f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{body}</svg>')
+              parts.append(f'<text x="{x + 128}" y="324" text-anchor="middle" font-size="44" font-weight="600" fill="{label}">{name}</text>')
+          w = len(items) * 300 - 44
+          svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * 56 / 256:.0f}" height="{340 * 56 / 256:.0f}" viewBox="0 0 {w} 340" role="img" '
+                 f'aria-label="{", ".join(n for _, _, n in items)}"><style>text{{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans-serif}}</style>'
+                 f'{"".join(parts)}</svg>')
+          (ROOT / "assets" / f"tools-{strip}-{theme}.svg").write_text(svg)
 
 
 if __name__ == "__main__":
@@ -130,5 +139,5 @@ if __name__ == "__main__":
         icon(name, body)
     line()
     tools_strips()
-    payments_strip()
+    labeled_strips()
     print("icons:", ", ".join(ICONS), "+ line")

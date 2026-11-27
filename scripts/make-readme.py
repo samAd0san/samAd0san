@@ -39,7 +39,7 @@ LIVE = [("HiResume", "https://www.hiresume.site"), ("Bold Mount", "https://www.b
 # Toolbox rows: (label, skillicons ids, my own tile strip, what has no icon anywhere)
 TOOLBOX = [
     ("Languages", "py,ts,js,kotlin,scala,java,bash", None, "SQL"),
-    ("AI & voice", None, "ai", "Azure OpenAI Realtime · Whisper · Azure Speech · Silero VAD · Twilio SIP · LLM tool calling · RAG · vector embeddings"),
+    ("AI & voice", None, "ai", "Azure OpenAI Realtime · Azure Speech · Whisper · Silero VAD · Twilio SIP · LLM tool calling · RAG · vector embeddings"),
     ("Frontend & mobile", "react,nextjs,astro,tailwind,threejs,vite,html,css,androidstudio,gradle", "web",
      "React Native · NativeWind · Reanimated · React Navigation · Zustand · MMKV · Recharts"),
     ("Backend & data", "nodejs,nestjs,express,fastapi,postgres,redis,kafka,mongodb,elasticsearch,prisma,sqlite,firebase", "backend",
@@ -105,7 +105,7 @@ def main():
             ids = ids.replace(",", "%2C")  # srcset splits on commas, so they must be encoded
             imgs.append(themed(f"https://skillicons.dev/icons?i={ids}&theme=dark&perline=12", f"https://skillicons.dev/icons?i={ids}&theme=light&perline=12", label))
         if strip:
-            height = 74 if strip == "payments" else 48  # payments tiles carry labels underneath
+            height = 74 if strip in ("payments", "ai") else 48  # these rows carry a name under each tile
             imgs.append(themed(f"./assets/tools-{strip}-dark.svg", f"./assets/tools-{strip}-light.svg", label, f' height="{height}"'))
         cap = f"<br /><sub>+ {caption}</sub>" if caption else ""
         rows.append(f'<p align="center">\n<sub><b>{label.upper()}</b></sub><br />\n' + "<br />\n".join(imgs) + f"{cap}\n</p>")
