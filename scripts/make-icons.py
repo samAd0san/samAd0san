@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Draws the small line icons for each piece of work and the glowing divider line into assets/."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,9 +37,98 @@ def line():
     (ROOT / "assets" / "line.svg").write_text(svg)
 
 
+# Tools skillicons.dev has no icon for, drawn as matching rounded tiles: one strip per toolbox row.
+STRIPS = {
+    "ai": ["livekit", "langchain", "ollama", "huggingface", "elevenlabs", "googlegemini", "webrtc"],
+    "web": ["expo", "tanstack", "shadcnui", "radixui", "framer", "reacthookform", "reactrouter", "lucide", "cytoscapedotjs"],
+    "backend": ["neo4j", "socketdotio", "knexdotjs", "mongoose", "zod", "axios", "swagger", "passport", "jsonwebtokens", "pino", "camunda", "google"],
+    "devops": ["nx", "render", "forgejo", "vault", "letsencrypt"],
+    "observability": ["kibana", "logstash"],
+    "tools": ["testinglibrary", "eslint"],
+}
+
+
+def strip_logo(slug):
+    for d in ("logos", "logos-extra"):
+        f = ROOT / "scripts" / d / f"{slug}.svg"
+        if f.exists():
+            s = f.read_text()
+            color = re.search(r'fill="(#[0-9A-Fa-f]{6})"', s).group(1)
+            title = re.search(r"<title>(.*?)</title>", s).group(1)
+            return color, "".join(re.findall(r"<path[^>]*/>", s)), title
+    raise SystemExit(f"missing logo: {slug}")
+
+
+def tools_strips():
+    for name, slugs in STRIPS.items():
+        for theme, tile in (("dark", "#242938"), ("light", "#F4F2ED")):
+            tiles, titles = [], []
+            for i, slug in enumerate(slugs):
+                color, paths, title = strip_logo(slug)
+                titles.append(title)
+                lum = sum(int(color[k:k + 2], 16) for k in (1, 3, 5))
+                if theme == "dark" and lum < 300:  # dark brand colours vanish on the dark tile
+                    color = "#ffffff"
+                if theme == "light" and lum > 690:
+                    color = "#1f2328"
+                x = i * 300
+                tiles.append(f'<rect x="{x}" width="256" height="256" rx="60" fill="{tile}"/>'
+                             f'<svg x="{x + 52}" y="52" width="152" height="152" viewBox="0 0 24 24" fill="{color}">{paths}</svg>')
+            w = len(slugs) * 300 - 44
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * 48 / 256:.0f}" height="48" viewBox="0 0 {w} 256" role="img" '
+                   f'aria-label="{", ".join(titles)}">{"".join(tiles)}</svg>')
+            (ROOT / "assets" / f"tools-{name}-{theme}.svg").write_text(svg)
+
+
+# Payments gets its own labelled row: the providers I integrate with, then every way a guest can pay.
+# NMI, CSG Forte and the payment methods have no public logos, so they get plain wordmarks and simple glyphs.
+PAY_GLYPHS = {
+    "ttp": ("#2f81f7", '<rect x="5" y="3" width="9" height="16" rx="2"/><path d="M8.5 16.5h2M17 8a4.5 4.5 0 0 1 0 6M19.5 6a8 8 0 0 1 0 10"/>'),
+    "card": ("#a371f7", '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><rect x="5.5" y="12.5" width="4" height="3" rx=".8"/>'),
+    "ach": ("#3fb950", '<path d="M3 9.5 12 4l9 5.5M4.5 10v7M9 10v7M15 10v7M19.5 10v7M3 20h18"/>'),
+    "text2pay": ("#f0883e", '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M14 7.2c-.5-.6-1.2-.9-2-.9-1.1 0-2 .6-2 1.5 0 2.1 4.1 1.1 4.1 3.2 0 .9-.9 1.5-2.1 1.5-.9 0-1.7-.4-2.1-1M12 5.5v1M12 12.5v1"/>'),
+    "qr": (None, '<rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M17.5 20.5h3v-3"/>'),
+}
+PAYMENTS = [("logo", "stripe", "Stripe"), ("word", "NMI", "NMI"), ("word", "CSG|Forte", "CSG Forte"),
+            ("glyph", "ttp", "Tap to Pay"), ("glyph", "card", "Card"), ("logo", "applepay", "Apple Pay"), ("logo", "googlepay", "Google Pay"),
+            ("glyph", "ach", "ACH"), ("glyph", "text2pay", "Text to Pay"), ("glyph", "qr", "QR")]
+
+
+def payments_strip():
+    for theme, tile, ink, label in (("dark", "#242938", "#ffffff", "#c9d1d9"), ("light", "#F4F2ED", "#1f2328", "#57606a")):
+        parts = []
+        for i, (kind, key, name) in enumerate(PAYMENTS):
+            x = i * 300
+            parts.append(f'<rect x="{x}" width="256" height="256" rx="60" fill="{tile}"/>')
+            if kind == "logo":
+                color, paths, _ = strip_logo(key)
+                lum = sum(int(color[k:k + 2], 16) for k in (1, 3, 5))
+                color = ink if (theme == "dark" and lum < 300) else color
+                parts.append(f'<svg x="{x + 52}" y="52" width="152" height="152" viewBox="0 0 24 24" fill="{color}">{paths}</svg>')
+            elif kind == "word":
+                lines = key.split("|")
+                if len(lines) == 1:
+                    parts.append(f'<text x="{x + 128}" y="150" text-anchor="middle" font-size="84" font-weight="800" fill="{ink}">{lines[0]}</text>')
+                else:
+                    parts.append(f'<text x="{x + 128}" y="112" text-anchor="middle" font-size="52" font-weight="700" fill="{label}">{lines[0]}</text>'
+                                 f'<text x="{x + 128}" y="178" text-anchor="middle" font-size="68" font-weight="800" fill="{ink}">{lines[1]}</text>')
+            else:
+                color, body = PAY_GLYPHS[key]
+                parts.append(f'<svg x="{x + 48}" y="48" width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="{color or ink}" '
+                             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{body}</svg>')
+            parts.append(f'<text x="{x + 128}" y="324" text-anchor="middle" font-size="50" font-weight="600" fill="{label}">{name}</text>')
+        w = len(PAYMENTS) * 300 - 44
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * 56 / 256:.0f}" height="{340 * 56 / 256:.0f}" viewBox="0 0 {w} 340" role="img" '
+               f'aria-label="{", ".join(n for _, _, n in PAYMENTS)}"><style>text{{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans-serif}}</style>'
+               f'{"".join(parts)}</svg>')
+        (ROOT / "assets" / f"tools-payments-{theme}.svg").write_text(svg)
+
+
 if __name__ == "__main__":
     (ROOT / "assets" / "icons").mkdir(parents=True, exist_ok=True)
     for name, body in ICONS.items():
         icon(name, body)
     line()
+    tools_strips()
+    payments_strip()
     print("icons:", ", ".join(ICONS), "+ line")

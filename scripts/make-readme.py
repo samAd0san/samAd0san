@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes README.md: banner, intro, what I've built, the toolkit as brand badges, and ways to reach me.
+"""Writes README.md: banner, ways to reach me, an about-me object, what I've built and my toolbox.
 
 Usage: python3 scripts/make-readme.py   (edit the lists below, then run it again)
 """
@@ -9,27 +9,17 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://sohaib-samad.vercel.app"
+ROBOT = "https://user-images.githubusercontent.com/74038190/221352989-518609ab-b4d1-459e-929f-a08cd2bd9b3c.gif"
 
-TYPING = ["Hi there! Sohaib this side 👋", "Software Engineer", "I build AI voice agents", "Payments · Android apps · Platform"]
-
-INTRO = (
-    "Software engineer with ~3 years of experience, shipping products end to end: the screens people tap, the APIs and data "
-    "behind them, the payments, the AI and the deployment that keeps it all running. At Parallel Labs (Parcera) I build the "
-    "software restaurants run on: an AI agent that answers the phone and takes the order, one secure checkout for every "
-    "channel, and Android apps for the counter, kitchen and kiosk. I also work directly with payment providers like NMI and "
-    "CSG Forte to get each integration right, from sandbox to go-live."
-)
-
-NOW = [
-    ("🎙️", "Building AI voice agents that take a whole food order over the phone"),
-    ("💳", "Shipping payments: QR, text-to-pay, kiosk and Tap to Pay through one secure checkout"),
-    ("📱", "Making Android apps for the counter, kitchen and kiosk with React Native and Kotlin"),
-    ("🧠", "Working with RAG and self-hosted LLMs: LangChain, pgvector and Ollama"),
-    ("🚀", "Deploying ~17 services with Docker and watching them on ELK"),
-    ("👨‍💻", f"Everything I've built is on [my portfolio]({SITE})"),
-    ("📄", f"Grab my [resume]({SITE}/sohaib-samad-resume.pdf)"),
-    ("💬", "Ask me about voice AI, payments or React Native"),
-]
+ABOUT = """const sohaib = {
+  role: "Software Engineer @ Parallel Labs (Parcera)",
+  experience: "~3 years, end to end",
+  builds: ["AI voice agents", "payments", "Android apps"],
+  now: "voice AI that takes a whole order by phone",
+  integratesWith: ["NMI", "CSG Forte", "Stripe", "Clover"],
+  askMeAbout: ["LLM tool calling", "RAG", "React Native"],
+  portfolio: "sohaib-samad.vercel.app",
+};"""
 
 WORK = [
     ("voice", "AI voice agent", "voice", "Answers a restaurant's phone, takes the whole order, places it in the POS and texts a pay link. One agent serves every restaurant."),
@@ -44,100 +34,82 @@ WORK = [
 
 LIVE = [("HiResume", "https://www.hiresume.site"), ("Bold Mount", "https://www.boldmount.store"), ("Lords Quiz", "https://lords-quiz.onrender.com/")]
 
-# (label, background hex, simple-icons logo or None, logo colour)
-TOOLS = [
-    ("Languages", [("Python", "3776AB", "python"), ("TypeScript", "3178C6", "typescript"), ("JavaScript", "F7DF1E", "javascript", "black"),
-                   ("Kotlin", "7F52FF", "kotlin"), ("Scala", "DC322F", "scala"), ("Java", "ED8B00", "openjdk"), ("SQL", "336791", "postgresql"), ("Bash", "4EAA25", "gnubash")]),
-    ("AI & Voice", [("LiveKit", "1F1F1F", "livekit"), ("LangChain", "1C3C3C", "langchain"), ("Ollama", "000000", "ollama"), ("Azure OpenAI", "0078D4", None),
-                    ("Whisper", "412991", None), ("ElevenLabs", "000000", "elevenlabs"), ("Gemini", "8E75B2", "googlegemini"), ("Twilio", "F22F46", None)]),
-    ("Frontend & Mobile", [("React", "20232A", "react", "61DAFB"), ("React Native", "20232A", "react", "61DAFB"), ("Expo", "000020", "expo"), ("Next.js", "000000", "nextdotjs"),
-                           ("Astro", "BC52EE", "astro"), ("Tailwind CSS", "06B6D4", "tailwindcss"), ("Android", "3DDC84", "android", "black")]),
-    ("Backend", [("Node.js", "339933", "nodedotjs"), ("NestJS", "E0234E", "nestjs"), ("Express", "404D59", "express"), ("FastAPI", "009688", "fastapi"),
-                 ("Socket.io", "010101", "socketdotio"), ("Play & Akka", "2D3E50", None)]),
-    ("Data & Streaming", [("PostgreSQL", "336791", "postgresql"), ("Redis", "DC382D", "redis"), ("MongoDB", "47A248", "mongodb"), ("Neo4j", "4581C3", "neo4j"),
-                          ("Apache Kafka", "231F20", "apachekafka"), ("Prisma", "2D3748", "prisma"), ("SQLite", "003B57", "sqlite"), ("Firebase", "FFCA28", "firebase", "black")]),
-    ("Payments", [("Stripe", "635BFF", "stripe"), ("NMI", "1F2A44", None), ("CSG Forte", "0B6E4F", None), ("Clover", "1DA35B", None),
-                  ("Apple Pay", "000000", "applepay"), ("Google Pay", "4285F4", "googlepay")]),
-    ("DevOps & Cloud", [("Docker", "2496ED", "docker"), ("AWS", "FF9900", None, "black"), ("Azure", "0078D4", None), ("Terraform", "7B42BC", "terraform"),
-                        ("GitHub Actions", "2088FF", "githubactions"), ("Nginx", "009639", "nginx"), ("Vault", "000000", "vault"), ("Vercel", "000000", "vercel")]),
-    ("Observability", [("Elasticsearch", "005571", "elasticsearch"), ("Logstash", "005571", "logstash"), ("Kibana", "005571", "kibana"),
-                       ("Grafana", "F46800", "grafana"), ("Prometheus", "E6522C", "prometheus")]),
-    ("Version Control", [("Git", "F05032", "git"), ("GitHub", "181717", "github"), ("GitLab", "FC6D26", "gitlab")]),
-    ("Testing & Tools", [("Jest", "C21325", "jest"), ("Postman", "FF6C37", "postman"), ("Android Studio", "3DDC84", "androidstudio", "black")]),
+# Toolbox rows: (label, skillicons ids, my own tile strip, what has no icon anywhere)
+TOOLBOX = [
+    ("Languages", "py,ts,js,kotlin,scala,java,bash", None, "SQL"),
+    ("AI & voice", None, "ai", "Azure OpenAI Realtime · Whisper · Azure Speech · Silero VAD · Twilio SIP · LLM tool calling · RAG · vector embeddings"),
+    ("Frontend & mobile", "react,nextjs,astro,tailwind,threejs,vite,html,css,androidstudio,gradle", "web",
+     "React Native · NativeWind · Reanimated · React Navigation · Zustand · MMKV · Recharts"),
+    ("Backend & data", "nodejs,nestjs,express,fastapi,postgres,redis,kafka,mongodb,elasticsearch,prisma,sqlite,firebase", "backend",
+     "Play Framework · Akka · Slick · pgvector · KafkaJS · ioredis"),
+    ("Payments", None, "payments", "Clover and Toast POS integrations · KYC merchant onboarding · refunds and voids"),
+    ("Cloud & DevOps", "docker,aws,azure,linux,nginx,githubactions,terraform,vercel,cloudflare,webpack", "devops", "Docker Compose · CI/CD"),
+    ("Observability", "grafana,prometheus", "observability", "Elasticsearch · Loki · alerts"),
+    ("Testing & tools", "git,github,gitlab,postman,jest,vitest,vscode", "tools", "Playwright · Maestro"),
 ]
 
 LINKEDIN = base64.b64encode(
     b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z'/></svg>"
 ).decode()
 
+# The portfolio is the one bright pill; the rest stay quiet so it leads.
 CONNECT = [
-    ("Portfolio", "2F81F7", "googlechrome", SITE),
-    ("LinkedIn", "0A66C2", "data:image/svg+xml;base64," + LINKEDIN, "https://www.linkedin.com/in/sohaib-samad/"),
-    ("X", "000000", "x", "https://x.com/SohaibSamadHala"),
-    ("Gmail", "D14836", "gmail", "mailto:sohaibsamad.hala@gmail.com"),
-    ("LeetCode", "FFA116", "leetcode", "https://leetcode.com/u/samAd0san"),
-    ("Medium", "12100E", "medium", "https://medium.com/@sohaibsamad.hala"),
-    ("Stack Overflow", "F58025", "stackoverflow", "https://stackoverflow.com/users/22561491/sohaib-samad"),
+    ("Portfolio", "1F6FEB", "googlechrome", SITE),
+    ("Resume", "24292F", "readdotcv", f"{SITE}/sohaib-samad-resume.pdf"),
+    ("LinkedIn", "24292F", "data:image/svg+xml;base64," + LINKEDIN, "https://www.linkedin.com/in/sohaib-samad/"),
+    ("X", "24292F", "x", "https://x.com/SohaibSamadHala"),
+    ("Email", "24292F", "gmail", "mailto:sohaibsamad.hala@gmail.com"),
+    ("LeetCode", "24292F", "leetcode", "https://leetcode.com/u/samAd0san"),
+    ("Medium", "24292F", "medium", "https://medium.com/@sohaibsamad.hala"),
 ]
 
-GIF = {
-    "desk": "https://user-images.githubusercontent.com/74038190/212750672-2f3f2b50-c84f-4ed8-a60a-849ae69ff9df.gif",
-    "code": "https://user-images.githubusercontent.com/74038190/212284087-bbe7e430-757e-4901-90bf-4cd2ce3e1852.gif",
-    "hand": "https://user-images.githubusercontent.com/74038190/214644145-264f4759-7633-441e-9d67-d8dda9d50d26.gif",
-}
 
-
-def badge(label, color, logo=None, logo_color="white"):
+def badge(label, color, logo=None):
     text = quote(label.replace("-", "--").replace("_", "__").replace(" ", "_"), safe="_")
     url = f"https://img.shields.io/badge/{text}-{color}?style=for-the-badge"
     if logo:
-        url += f"&logo={quote(logo, safe='')}&logoColor={logo_color}"
+        url += f"&logo={quote(logo, safe='')}&logoColor=white"
     return f'<img src="{url}" alt="{label}" />'
 
 
-def typing():
-    lines = ";".join(quote(line, safe="") for line in TYPING)
-    return (f"https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=30&duration=2600&pause=900"
-            f"&color=58A6FF&center=true&vCenter=true&width=760&height=56&lines={lines}")
+def themed(dark, light, alt, extra=""):
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}" />'
+            f'<img src="{light}" alt="{alt}"{extra} /></picture>')
 
 
 def main():
     out = []
-    out.append('<img src="./assets/line.svg" width="100%" alt="" />\n')
-    out.append(f'<a href="{SITE}"><img src="./assets/banner.svg" width="100%" alt="The tools I build with, as a wall of stickers" /></a>\n')
-    out.append(f'<div align="center">\n  <a href="{SITE}"><img src="{typing()}" alt="Hi there! Sohaib this side. Software Engineer. I build AI voice agents." /></a>\n</div>\n')
-    out.append(f'<div align="center">\n  <p>{INTRO}</p>\n</div>\n\n##\n')
+    out.append(f'<a href="{SITE}"><img src="./assets/banner.svg" width="100%" alt="Sohaib Samad, spelled in stickers. Software Engineer: AI agents, payments, Android." /></a>\n')
+    links = "\n  ".join(f'<a href="{u}">{badge(n, c, logo)}</a>' for n, c, logo, u in CONNECT)
+    out.append(f'<p align="center">\n  {links}\n</p>\n')
 
-    now = "\n\n".join(f"  {e} {t}" for e, t in NOW)
-    out.append(f'<div>\n  <img src="{GIF["desk"]}" align="right" height="250" alt="" />\n  <p>\n\n{now}\n\n  <br>\n  </p>\n</div>\n\n##\n')
+    out.append(f'<table>\n<tr>\n<td width="60%" valign="middle">\n\n```ts\n{ABOUT}\n```\n\n</td>\n'
+               f'<td width="40%" align="center" valign="middle">\n<img src="{ROBOT}" width="260" alt="A friendly robot waving: Welcome! Can I help with anything?" />\n</td>\n</tr>\n</table>\n')
 
     cells = []
     for icon, title, page, text in WORK:
-        cells.append(f'<td width="50%" valign="top">\n<h3><img src="./assets/icons/{icon}.svg" width="26" alt="" />&nbsp; <a href="{SITE}/work/{page}">{title}</a></h3>\n'
-                     f'{text}\n</td>')
+        cells.append(f'<td width="50%" valign="top">\n<h3><img src="./assets/icons/{icon}.svg" width="26" alt="" />&nbsp; <a href="{SITE}/work/{page}">{title}</a></h3>\n{text}\n</td>')
     rows = "\n".join(f"<tr>\n{cells[i]}\n{cells[i + 1]}\n</tr>" for i in range(0, len(cells), 2))
     live = " · ".join(f'<a href="{u}"><b>{n}</b></a>' for n, u in LIVE)
-    out.append(f'<div align="center">\n  <h1>Things I\'ve Built</h1>\n</div>\n\n'
-               f'<table>\n{rows}\n</table>\n\n'
-               f'<p align="center"><img src="./assets/icons/web.svg" width="18" alt="" /> Live and open to try: {live}</p>\n'
-               f'<p align="center"><sub>Most of these were team efforts at Parallel Labs (Parcera). Each story page says which parts were mine.</sub></p>\n\n##\n')
+    out.append("## Things I've built\n\n<sub>Each title opens the full story on my portfolio: what it does, the stack, what broke and how I fixed it.</sub>\n\n"
+               f"<table>\n{rows}\n</table>\n\n"
+               f'<img src="./assets/icons/web.svg" width="18" alt="" /> Live and open to try: {live}<br />\n'
+               "<sub>Most of these were team efforts at Parallel Labs (Parcera). Each story page says which parts were mine.</sub>\n")
 
-    table = ["| Category | Badges |", "|---|---|"]
-    for cat, items in TOOLS:
-        table.append(f"| **{cat}** | " + " ".join(badge(*it) for it in items) + " |")
-    out.append(f'<div align="center">\n  <img src="{GIF["code"]}" width="60" alt="" />\n  <h1>Languages & Tools</h1>\n\n' + "\n".join(table) + "\n\n</div>\n\n##\n")
+    rows = []
+    for label, ids, strip, caption in TOOLBOX:
+        imgs = []
+        if ids:
+            ids = ids.replace(",", "%2C")  # srcset splits on commas, so they must be encoded
+            imgs.append(themed(f"https://skillicons.dev/icons?i={ids}&theme=dark&perline=12", f"https://skillicons.dev/icons?i={ids}&theme=light&perline=12", label))
+        if strip:
+            height = 74 if strip == "payments" else 48  # payments tiles carry labels underneath
+            imgs.append(themed(f"./assets/tools-{strip}-dark.svg", f"./assets/tools-{strip}-light.svg", label, f' height="{height}"'))
+        cap = f"<br /><sub>+ {caption}</sub>" if caption else ""
+        rows.append(f'<p align="center">\n<sub><b>{label.upper()}</b></sub><br />\n' + "<br />\n".join(imgs) + f"{cap}\n</p>")
+    out.append("## Toolbox\n\n" + "\n\n".join(rows) + "\n")
 
-    links = "\n    ".join(f'<a href="{u}">{badge(n, c, logo)}</a>' for n, c, logo, u in CONNECT)
-    out.append(f'<div align="center">\n  <img src="{GIF["hand"]}" width="80" alt="" />\n  <h1>Connect With Me</h1>\n\n  <p align="center">\n    {links}\n  </p>\n</div>\n\n#\n')
-
-    streak = "https://streak-stats.demolab.com/?user=samAd0san&hide_border=true&hide_current_streak=true&card_width=520"
-    out.append('<div align="center">\n  <picture>\n'
-               f'    <source media="(prefers-color-scheme: dark)" srcset="{streak}&theme=github-dark-blue&background=0D1117" />\n'
-               f'    <img src="{streak}&theme=default" alt="GitHub contribution streak" />\n  </picture>\n</div>\n\n')
-    out.append('<div align="center">\n  <h1>Quote of the Day</h1>\n  <picture>\n'
-               '    <source media="(prefers-color-scheme: dark)" srcset="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=dark" />\n'
-               '    <img src="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=light" alt="A programming quote" />\n  </picture>\n</div>\n\n##\n\n')
-    out.append('<img src="./assets/line.svg" width="100%" alt="" />\n')
+    out.append(f'<p align="center"><sub>Thanks for reading. Have an idea? <a href="mailto:sohaibsamad.hala@gmail.com">Let\'s build it.</a></sub></p>\n')
     (ROOT / "README.md").write_text("\n".join(out))
     print("README.md written")
 
