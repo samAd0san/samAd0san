@@ -7,19 +7,21 @@ import base64
 from pathlib import Path
 from urllib.parse import quote
 
+from years import years_label
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://sohaib-samad.vercel.app"
 ROBOT = "https://user-images.githubusercontent.com/74038190/221352989-518609ab-b4d1-459e-929f-a08cd2bd9b3c.gif"
 
-ABOUT = """const sohaib = {
+ABOUT = f"""const sohaib = {{
   role: "Software Engineer @ Parallel Labs (Parcera)",
-  experience: "~3 years, end to end",
+  experience: "{years_label()} years, end to end",
   builds: ["AI voice agents", "payments", "Android apps"],
   now: "voice AI that takes a whole order by phone",
   integratesWith: ["NMI", "CSG Forte", "Stripe", "Clover"],
   askMeAbout: ["LLM tool calling", "RAG", "React Native"],
   portfolio: "sohaib-samad.vercel.app",
-};"""
+}};"""
 
 WORK = [
     ("voice", "AI voice agent", "voice", "Answers a restaurant's phone, takes the whole order, places it in the POS and texts a pay link. One agent serves every restaurant."),

@@ -9,6 +9,8 @@ import random
 import re
 from pathlib import Path
 
+from years import years_label
+
 ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "scripts" / "logos"
 FONTS = ROOT / "scripts" / "fonts"
@@ -21,7 +23,7 @@ PHRASES = [
     ("PAYMENTS", 5.0, ("#fb8f44", "#d1561a")),
     ("ANDROID APPS", 5.0, ("#39c5cf", "#1b7c83")),
 ]
-TAPE = "~3 YEARS · SHIPPING SOFTWARE END TO END"
+TAPE = f"{years_label()} YEARS · SHIPPING SOFTWARE END TO END"  # the number updates itself, see years.py
 FLIP = 0.32  # seconds for a tile to flip shut or open
 
 
